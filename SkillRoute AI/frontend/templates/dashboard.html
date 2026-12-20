@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block page_subtitle %}Overview of your career predictions, skill readiness, and improvement progress{% endblock %}
+
+{% block content %}
+<!-- Hero Welcome Banner -->
+<div class="hero-banner mb-4 animate-in">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 2;">
+        <div class="col-lg-8">
+            <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(255,255,255,0.2); font-size: 0.75rem;">
+                <i class="bi bi-stars me-1"></i> Welcome back, {{ current_student.full_name }}
+            </span>
+            {% if latest %}
+            <h2 class="h3 fw-bold mb-2">
+                Your Best-Match Path: {{ latest.predicted_career }}
+            </h2>
+            <p class="mb-3" style="color: #e0e7ff; max-width: 620px;">
+                Based on your latest assessment ({{ latest.label }}), the trained Decision Tree Classifier predicts
+                <strong>{{ latest.predicted_career }}</strong> with <strong>{{ latest.confidence }}%</strong> confidence
+                and <strong>{{ skill_fit.overall_fit }}%</strong> current skill benchmark fit.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('prediction_page') }}" class="btn-white-glass">
+                    <i class="bi bi-lightbulb"></i> View Explanation & What-If
+                </a>
+                <a href="{{ url_for('skill_gap_page') }}" class="btn-white-glass">
+                    <i class="bi bi-bullseye"></i> Analyze Skill Gaps
+                </a>
+                <a href="{{ url_for('roadmap_page') }}" class="btn-white-glass">
+                    <i class="bi bi-signpost-split"></i> Open Roadmap
+                </a>
+            </div>
+            {% else %}
+            <h2 class="h3 fw-bold mb-2">Ready to Map Your Career Route?</h2>
+            <p class="mb-3" style="color: #e0e7ff; max-width: 580px;">
+                Take the interactive 10-factor student assessment to get a genuine Decision Tree career prediction,
+                explainable decision path, skill gap diagnostic, and personalized learning roadmap.
+            </p>
+            <a href="{{ url_for('assessment_page') }}" class="btn-white-glass">
+                <i class="bi bi-rocket-takeoff"></i> Start Your First Assessment
+            </a>
+            {% endif %}
+        </div>
+        <div class="col-lg-4 text-lg-end d-none d-lg-block">
+            <div class="d-inline-block text-start p-3 rounded-4" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); min-width: 220px;">
+                <div class="small" style="color: #e0e7ff;">Model Accuracy (Test Set)</div>
+                <div class="display-6 fw-bold text-white">{{ model_metrics.accuracy }}%</div>
+                <div class="small" style="color: #c7d2fe;">
+                    <i class="bi bi-diagram-3 me-1"></i> Depth {{ model_metrics.tree_depth }} &middot; {{ model_metrics.tree_leaves }} leaves
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3 animate-in delay-1">
+        <div class="sr-card sr-card-hover kpi-card h-100">
+            <div>
+                <div class="kpi-label">Predicted Career</div>
+                <div class="kpi-value" style="font-size: 1.2rem;">
+                    {{ latest.predicted_career if latest else 'Pending' }}
+                </div>
+                <div class="kpi-meta">
+                    {% if latest %}<i class="bi bi-patch-check text-primary me-1"></i>{{ latest.confidence }}% confidence{% else %}Run an assessment{% endif %}
+                </div>
+            </div>
+            <div class="kpi-icon indigo"><i class="bi bi-award-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-1">
+        <div class="sr-card sr-card-hover kpi-card h-100">
+            <div>
+                <div class="kpi-label">Skill Benchmark Fit</div>
+                <div class="kpi-value">{{ skill_fit.overall_fit ~ '%' if skill_fit else '--' }}</div>
+                <div class="kpi-meta">
+                    {% if skill_fit %}{{ skill_fit.strong_count }}/8 skills meeting target{% else %}Complete assessment{% endif %}
+                </div>
+            </div>
+            <div class="kpi-icon blue"><i class="bi bi-bullseye"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-2">
+        <div class="sr-card sr-card-hover kpi-card h-100">
+            <div>
+                <div class="kpi-label">Assessments Taken</div>
+                <div class="kpi-value">{{ stats.total_assessments }}</div>
+                <div class="kpi-meta">{{ stats.distinct_careers }} unique career match(es)</div>
+            </div>
+            <div class="kpi-icon purple"><i class="bi bi-clipboard2-data-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in delay-3">
+        <div class="sr-card sr-card-hover kpi-card h-100">
+            <div>
+                <div class="kpi-label">Roadmap Progress</div>
+                <div class="kpi-value">{{ roadmap_summary.completion_pct ~ '%' if roadmap_summary else '0%' }}</div>
+                <div class="kpi-meta">{{ stats.completed_topics }} completed &middot; {{ stats.in_progress_topics }} active</div>
+            </div>
+            <div class="kpi-icon green"><i class="bi bi-check2-circle"></i></div>
+        </div>
+    </div>
+</div>
+
+{% if latest %}
+<div class="row g-4 mb-4">
+    <!-- Skill Radar -->
+    <div class="col-lg-6">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-radar"></i> Skill Profile vs {{ latest.predicted_career }}</h3>
+                <a href="{{ url_for('skill_gap_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--sr-primary);">Full Analysis →</a>
+            </div>
+            <div class="sr-card-body">
+                <div id="dashRadar" style="height: 330px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediction & Score Trend -->
+    <div class="col-lg-6">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-graph-up"></i> Confidence & Skill Evolution</h3>
+                <a href="{{ url_for('history_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--sr-primary);">View History →</a>
+            </div>
+            <div class="sr-card-body">
+                <div id="dashTrend" style="height: 330px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Top Priority Gaps -->
+    <div class="col-lg-5">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-lightning-charge-fill"></i> Top Skills to Strengthen</h3>
+                <a href="{{ url_for('roadmap_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--sr-primary);">Roadmap →</a>
+            </div>
+            <div class="sr-card-body">
+                {% if roadmap_summary.top_gaps %}
+                    {% for g in roadmap_summary.top_gaps %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold small">{{ g.label }}</span>
+                            <span class="badge rounded-pill badge-soft-{{ g.severity }}">
+                                {{ g.current|int }} / {{ g.required|int }} (Gap: {{ g.gap|int }})
+                            </span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 8px; background: #eef2ff;">
+                            <div class="progress-bar rounded-pill" style="width: {{ g.pct_met }}%; background: var(--sr-grad);"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-success">
+                        <i class="bi bi-trophy-fill fs-2 d-block mb-2"></i>
+                        <div class="fw-semibold">All benchmarks met for {{ latest.predicted_career }}!</div>
+                        <div class="small text-muted">Explore adjacent careers in Skill Gap Analysis.</div>
+                    </div>
+                {% endif %}
+
+                {% if recent_progress %}
+                <hr class="my-3">
+                <div class="small fw-bold text-uppercase text-muted mb-2">Recent Learning Activity</div>
+                {% for item in recent_progress[:3] %}
+                <div class="d-flex align-items-center gap-2 py-1">
+                    {% if item.status == 'completed' %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                    {% elif item.status == 'in_progress' %}
+                        <i class="bi bi-hourglass-split text-primary"></i>
+                    {% else %}
+                        <i class="bi bi-circle text-muted"></i>
+                    {% endif %}
+                    <span class="small flex-grow-1 text-truncate">{{ item.topic_title }}</span>
+                    <span class="badge bg-light text-muted border" style="font-size: 0.68rem;">{{ item.status|replace('_', ' ')|title }}</span>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions Table -->
+    <div class="col-lg-7">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-clock-history"></i> Recent Predictions</h3>
+                <a href="{{ url_for('history_page') }}" class="small fw-semibold text-decoration-none" style="color: var(--sr-primary);">All Records →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sr mb-0">
+                    <thead>
+                        <tr>
+                            <th>Assessment</th>
+                            <th>Predicted Career</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history[:5] %}
+                        <tr>
+                            <td class="fw-semibold">{{ h.label }}</td>
+                            <td><span class="career-pill">{{ h.predicted_career }}</span></td>
+                            <td>
+                                <span class="fw-bold" style="color: var(--sr-primary);">{{ h.confidence }}%</span>
+                            </td>
+                            <td class="text-muted small">{{ h.created_at[:10] }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('prediction_page', prediction_id=h.prediction_id) }}" class="btn btn-sm btn-sr-outline py-1 px-2">
+                                    Open
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="sr-card p-5 text-center">
+    <div class="mb-3" style="font-size: 3rem; color: var(--sr-primary);"><i class="bi bi-clipboard2-pulse"></i></div>
+    <h3 class="h5 fw-bold mb-2">No Assessments Yet</h3>
+    <p class="text-muted mb-4">Submit your first student skill assessment to unlock career predictions, radar charts, and your personalized roadmap.</p>
+    <a href="{{ url_for('assessment_page') }}" class="btn-sr"><i class="bi bi-play-fill"></i> Take Assessment Now</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if latest %}
+<script id="dashSkillsData" type="application/json">{{ skill_fit.skills | tojson }}</script>
+<script id="dashHistoryData" type="application/json">{{ history | tojson }}</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const skills = JSON.parse(document.getElementById("dashSkillsData").textContent);
+    const history = JSON.parse(document.getElementById("dashHistoryData").textContent);
+    SRCharts.renderSkillRadar("dashRadar", skills);
+    SRCharts.renderHistoryTrend("dashTrend", history);
+});
+</script>
+{% endif %}
+{% endblock %}

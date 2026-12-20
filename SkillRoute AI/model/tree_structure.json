@@ -1,0 +1,586 @@
+{
+  "max_display_depth": 4,
+  "full_depth": 8,
+  "total_leaves": 78,
+  "total_nodes": 155,
+  "displayed_nodes": 29,
+  "nodes": [
+    {
+      "id": 3,
+      "depth": 3,
+      "x": 0.0,
+      "y": -3.0,
+      "type": "leaf",
+      "label": "Digital Market",
+      "detail": "Leaf Prediction: Digital Marketing",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.0,
+      "samples": 6,
+      "predicted_class": "Digital Marketing",
+      "confidence": 100.0
+    },
+    {
+      "id": 5,
+      "depth": 4,
+      "x": 1.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Data Science",
+      "detail": "Subtree Majority: Data Science",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.219,
+      "samples": 8,
+      "predicted_class": "Data Science",
+      "confidence": 87.5
+    },
+    {
+      "id": 8,
+      "depth": 4,
+      "x": 2.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Business Analy",
+      "detail": "Subtree Majority: Business Analytics",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.026,
+      "samples": 228,
+      "predicted_class": "Business Analytics",
+      "confidence": 98.7
+    },
+    {
+      "id": 4,
+      "depth": 3,
+      "x": 1.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Teamwork Ability",
+      "detail": "Teamwork Ability <= 68.85",
+      "feature": "Teamwork Ability",
+      "threshold": 68.85,
+      "gini": 0.081,
+      "samples": 236,
+      "predicted_class": "Business Analytics",
+      "confidence": 95.8
+    },
+    {
+      "id": 2,
+      "depth": 2,
+      "x": 0.75,
+      "y": -2.0,
+      "type": "split",
+      "label": "Mathematics Score",
+      "detail": "Mathematics Score <= 59.85",
+      "feature": "Mathematics Score",
+      "threshold": 59.85,
+      "gini": 0.126,
+      "samples": 242,
+      "predicted_class": "Business Analytics",
+      "confidence": 93.4
+    },
+    {
+      "id": 15,
+      "depth": 4,
+      "x": 3.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "UI/UX Design",
+      "detail": "Subtree Majority: UI/UX Design",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.068,
+      "samples": 171,
+      "predicted_class": "UI/UX Design",
+      "confidence": 96.5
+    },
+    {
+      "id": 22,
+      "depth": 4,
+      "x": 4.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "UI/UX Design",
+      "detail": "Subtree Majority: UI/UX Design",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.498,
+      "samples": 87,
+      "predicted_class": "UI/UX Design",
+      "confidence": 52.9
+    },
+    {
+      "id": 14,
+      "depth": 3,
+      "x": 3.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Communication Sk..",
+      "detail": "Communication Skills <= 88.3",
+      "feature": "Communication Skills",
+      "threshold": 88.3,
+      "gini": 0.299,
+      "samples": 258,
+      "predicted_class": "UI/UX Design",
+      "confidence": 81.8
+    },
+    {
+      "id": 38,
+      "depth": 4,
+      "x": 5.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "UI/UX Design",
+      "detail": "Subtree Majority: UI/UX Design",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.142,
+      "samples": 13,
+      "predicted_class": "UI/UX Design",
+      "confidence": 92.3
+    },
+    {
+      "id": 41,
+      "depth": 4,
+      "x": 6.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Digital Market",
+      "detail": "Subtree Majority: Digital Marketing",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.06,
+      "samples": 193,
+      "predicted_class": "Digital Marketing",
+      "confidence": 96.9
+    },
+    {
+      "id": 37,
+      "depth": 3,
+      "x": 5.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Communication Sk..",
+      "detail": "Communication Skills <= 83.65",
+      "feature": "Communication Skills",
+      "threshold": 83.65,
+      "gini": 0.159,
+      "samples": 206,
+      "predicted_class": "Digital Marketing",
+      "confidence": 91.3
+    },
+    {
+      "id": 13,
+      "depth": 2,
+      "x": 4.5,
+      "y": -2.0,
+      "type": "split",
+      "label": "Int: Content & M..",
+      "detail": "Technical Interest: Content & Marketing <= 0.5",
+      "feature": "Technical Interest: Content & Marketing",
+      "threshold": 0.5,
+      "gini": 0.502,
+      "samples": 464,
+      "predicted_class": "Digital Marketing",
+      "confidence": 50.4
+    },
+    {
+      "id": 1,
+      "depth": 1,
+      "x": 2.625,
+      "y": -1.0,
+      "type": "split",
+      "label": "Creativity",
+      "detail": "Creativity <= 75.75",
+      "feature": "Creativity",
+      "threshold": 75.75,
+      "gini": 0.676,
+      "samples": 706,
+      "predicted_class": "Digital Marketing",
+      "confidence": 34.0
+    },
+    {
+      "id": 55,
+      "depth": 4,
+      "x": 7.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Data Science",
+      "detail": "Subtree Majority: Data Science",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.636,
+      "samples": 517,
+      "predicted_class": "Data Science",
+      "confidence": 42.9
+    },
+    {
+      "id": 84,
+      "depth": 4,
+      "x": 8.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Cloud Computin",
+      "detail": "Subtree Majority: Cloud Computing",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.393,
+      "samples": 245,
+      "predicted_class": "Cloud Computing",
+      "confidence": 76.7
+    },
+    {
+      "id": 54,
+      "depth": 3,
+      "x": 7.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Int: Cloud & Dev..",
+      "detail": "Technical Interest: Cloud & DevOps <= 0.5",
+      "feature": "Technical Interest: Cloud & DevOps",
+      "threshold": 0.5,
+      "gini": 0.742,
+      "samples": 762,
+      "predicted_class": "AI and Machine Learning",
+      "confidence": 29.9
+    },
+    {
+      "id": 108,
+      "depth": 4,
+      "x": 9.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Cloud Computin",
+      "detail": "Subtree Majority: Cloud Computing",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.646,
+      "samples": 25,
+      "predicted_class": "Cloud Computing",
+      "confidence": 44.0
+    },
+    {
+      "id": 117,
+      "depth": 4,
+      "x": 10.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Software Devel",
+      "detail": "Subtree Majority: Software Development",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.195,
+      "samples": 201,
+      "predicted_class": "Software Development",
+      "confidence": 89.6
+    },
+    {
+      "id": 107,
+      "depth": 3,
+      "x": 9.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Creativity",
+      "detail": "Creativity <= 48.7",
+      "feature": "Creativity",
+      "threshold": 48.7,
+      "gini": 0.315,
+      "samples": 226,
+      "predicted_class": "Software Development",
+      "confidence": 82.3
+    },
+    {
+      "id": 53,
+      "depth": 2,
+      "x": 8.5,
+      "y": -2.0,
+      "type": "split",
+      "label": "Int: Web & App D..",
+      "detail": "Technical Interest: Web & App Development <= 0.5",
+      "feature": "Technical Interest: Web & App Development",
+      "threshold": 0.5,
+      "gini": 0.781,
+      "samples": 988,
+      "predicted_class": "AI and Machine Learning",
+      "confidence": 23.8
+    },
+    {
+      "id": 134,
+      "depth": 4,
+      "x": 11.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Cybersecurity",
+      "detail": "Subtree Majority: Cybersecurity",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.071,
+      "samples": 191,
+      "predicted_class": "Cybersecurity",
+      "confidence": 96.3
+    },
+    {
+      "id": 143,
+      "depth": 4,
+      "x": 12.0,
+      "y": -4.0,
+      "type": "leaf",
+      "label": "AI and Machine",
+      "detail": "Leaf Prediction: AI and Machine Learning",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.0,
+      "samples": 4,
+      "predicted_class": "AI and Machine Learning",
+      "confidence": 100.0
+    },
+    {
+      "id": 133,
+      "depth": 3,
+      "x": 11.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Academic Perform..",
+      "detail": "Academic Performance <= 92.1",
+      "feature": "Academic Performance",
+      "threshold": 92.1,
+      "gini": 0.109,
+      "samples": 195,
+      "predicted_class": "Cybersecurity",
+      "confidence": 94.4
+    },
+    {
+      "id": 145,
+      "depth": 4,
+      "x": 13.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Cloud Computin",
+      "detail": "Subtree Majority: Cloud Computing",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.503,
+      "samples": 21,
+      "predicted_class": "Cloud Computing",
+      "confidence": 61.9
+    },
+    {
+      "id": 152,
+      "depth": 4,
+      "x": 14.0,
+      "y": -4.0,
+      "type": "truncated",
+      "label": "Cybersecurity",
+      "detail": "Subtree Majority: Cybersecurity",
+      "feature": "",
+      "threshold": null,
+      "gini": 0.5,
+      "samples": 10,
+      "predicted_class": "Cybersecurity",
+      "confidence": 50.0
+    },
+    {
+      "id": 144,
+      "depth": 3,
+      "x": 13.5,
+      "y": -3.0,
+      "type": "split",
+      "label": "Mathematics Score",
+      "detail": "Mathematics Score <= 76.05",
+      "feature": "Mathematics Score",
+      "threshold": 76.05,
+      "gini": 0.637,
+      "samples": 31,
+      "predicted_class": "Cloud Computing",
+      "confidence": 41.9
+    },
+    {
+      "id": 132,
+      "depth": 2,
+      "x": 12.5,
+      "y": -2.0,
+      "type": "split",
+      "label": "Teamwork Ability",
+      "detail": "Teamwork Ability <= 73.85",
+      "feature": "Teamwork Ability",
+      "threshold": 73.85,
+      "gini": 0.241,
+      "samples": 226,
+      "predicted_class": "Cybersecurity",
+      "confidence": 86.7
+    },
+    {
+      "id": 52,
+      "depth": 1,
+      "x": 10.5,
+      "y": -1.0,
+      "type": "split",
+      "label": "Int: Network & S..",
+      "detail": "Technical Interest: Network & Security <= 0.5",
+      "feature": "Technical Interest: Network & Security",
+      "threshold": 0.5,
+      "gini": 0.808,
+      "samples": 1214,
+      "predicted_class": "AI and Machine Learning",
+      "confidence": 19.8
+    },
+    {
+      "id": 0,
+      "depth": 0,
+      "x": 6.562,
+      "y": 0.0,
+      "type": "root",
+      "label": "Programming Know..",
+      "detail": "Programming Knowledge <= 63.8",
+      "feature": "Programming Knowledge",
+      "threshold": 63.8,
+      "gini": 0.875,
+      "samples": 1920,
+      "predicted_class": "AI and Machine Learning",
+      "confidence": 12.5
+    }
+  ],
+  "edges": [
+    {
+      "from": 4,
+      "to": 5,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 4,
+      "to": 8,
+      "branch": "No (>)"
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 2,
+      "to": 4,
+      "branch": "No (>)"
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 14,
+      "to": 22,
+      "branch": "No (>)"
+    },
+    {
+      "from": 37,
+      "to": 38,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 37,
+      "to": 41,
+      "branch": "No (>)"
+    },
+    {
+      "from": 13,
+      "to": 14,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 13,
+      "to": 37,
+      "branch": "No (>)"
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 1,
+      "to": 13,
+      "branch": "No (>)"
+    },
+    {
+      "from": 54,
+      "to": 55,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 54,
+      "to": 84,
+      "branch": "No (>)"
+    },
+    {
+      "from": 107,
+      "to": 108,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 107,
+      "to": 117,
+      "branch": "No (>)"
+    },
+    {
+      "from": 53,
+      "to": 54,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 53,
+      "to": 107,
+      "branch": "No (>)"
+    },
+    {
+      "from": 133,
+      "to": 134,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 133,
+      "to": 143,
+      "branch": "No (>)"
+    },
+    {
+      "from": 144,
+      "to": 145,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 144,
+      "to": 152,
+      "branch": "No (>)"
+    },
+    {
+      "from": 132,
+      "to": 133,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 132,
+      "to": 144,
+      "branch": "No (>)"
+    },
+    {
+      "from": 52,
+      "to": 53,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 52,
+      "to": 132,
+      "branch": "No (>)"
+    },
+    {
+      "from": 0,
+      "to": 1,
+      "branch": "Yes (\u2264)"
+    },
+    {
+      "from": 0,
+      "to": 52,
+      "branch": "No (>)"
+    }
+  ]
+}

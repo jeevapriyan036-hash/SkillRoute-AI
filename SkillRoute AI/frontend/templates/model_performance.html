@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Model Performance{% endblock %}
+{% block page_title %}Decision Tree Model Performance{% endblock %}
+{% block page_subtitle %}Evaluation metrics, confusion matrix, feature importances & interactive visualization of the trained model{% endblock %}
+
+{% block content %}
+<!-- Top Header & Live Retrain -->
+<div class="hero-banner mb-4 animate-in">
+    <div class="row align-items-center g-3 position-relative" style="z-index: 2;">
+        <div class="col-lg-8">
+            <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(255,255,255,0.2);">
+                <i class="bi bi-cpu me-1"></i> {{ metrics.model_type }}
+            </span>
+            <h2 class="h3 fw-bold mb-2">Verified Scikit-learn Model Evaluation</h2>
+            <p class="mb-0" style="color: #e0e7ff;">
+                Trained on <strong>{{ metrics.train_rows }}</strong> samples &middot; Tested on <strong>{{ metrics.test_rows }}</strong> unseen samples ({{ metrics.dataset_rows }} total across {{ metrics.num_classes }} careers) &middot; Persisted via <code>joblib</code>.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <button type="button" id="retrainBtn" class="btn-white-glass">
+                <i class="bi bi-arrow-clockwise"></i> Retrain Model Live
+            </button>
+            <div class="small mt-2" style="color: #c7d2fe;">Last trained: <span id="trainedAt">{{ metrics.trained_at }}</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Primary Evaluation Metrics -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="sr-card sr-card-hover kpi-card">
+            <div>
+                <div class="kpi-label">Test Accuracy</div>
+                <div id="mAccuracy" class="kpi-value">{{ metrics.accuracy }}%</div>
+                <div class="kpi-meta">Train Acc: {{ metrics.train_accuracy }}%</div>
+            </div>
+            <div class="kpi-icon indigo"><i class="bi bi-check2-all"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sr-card sr-card-hover kpi-card">
+            <div>
+                <div class="kpi-label">Precision (Weighted)</div>
+                <div id="mPrecision" class="kpi-value">{{ metrics.precision }}%</div>
+                <div class="kpi-meta">Macro: {{ metrics.macro_precision }}%</div>
+            </div>
+            <div class="kpi-icon blue"><i class="bi bi-bullseye"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sr-card sr-card-hover kpi-card">
+            <div>
+                <div class="kpi-label">Recall (Weighted)</div>
+                <div id="mRecall" class="kpi-value">{{ metrics.recall }}%</div>
+                <div class="kpi-meta">Macro: {{ metrics.macro_recall }}%</div>
+            </div>
+            <div class="kpi-icon purple"><i class="bi bi-search-heart"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="sr-card sr-card-hover kpi-card">
+            <div>
+                <div class="kpi-label">F1-Score (Weighted)</div>
+                <div id="mF1" class="kpi-value">{{ metrics.f1_score }}%</div>
+                <div class="kpi-meta">5-Fold CV: {{ metrics.cv_mean_accuracy }}% ± {{ metrics.cv_std_accuracy }}%</div>
+            </div>
+            <div class="kpi-icon green"><i class="bi bi-award"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Hyperparameters Strip -->
+<div class="sr-card mb-4">
+    <div class="sr-card-body py-3">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Criterion</div>
+                <div id="hpCriterion" class="fw-bold text-primary">{{ metrics.best_params.criterion | upper }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Max Depth</div>
+                <div id="hpDepth" class="fw-bold">{{ metrics.tree_depth }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Leaf Nodes</div>
+                <div id="hpLeaves" class="fw-bold">{{ metrics.tree_leaves }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Total Nodes</div>
+                <div id="hpNodes" class="fw-bold">{{ metrics.tree_nodes }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Min Split / Leaf</div>
+                <div id="hpSplitLeaf" class="fw-bold">{{ metrics.best_params.min_samples_split }} / {{ metrics.best_params.min_samples_leaf }}</div>
+            </div>
+            <div class="col-6 col-md-2">
+                <div class="small text-muted">Encoded Features</div>
+                <div id="hpFeatures" class="fw-bold">{{ metrics.num_encoded_features }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confusion Matrix & Feature Importance -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-grid-3x3"></i> Confusion Matrix (Held-Out Test Set)</h3>
+            </div>
+            <div class="sr-card-body">
+                <div id="cmChart" style="height: 410px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-bar-chart-steps"></i> Global Feature Importances</h3>
+            </div>
+            <div class="sr-card-body">
+                <div id="globalModelImpChart" style="height: 410px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Class Metrics Chart & Table -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-bar-chart-line"></i> Per-Class Precision, Recall & F1-Score</h3>
+            </div>
+            <div class="sr-card-body">
+                <div id="perClassChart" style="height: 340px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-table"></i> Classification Report</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sr mb-0">
+                    <thead>
+                        <tr>
+                            <th>Career</th>
+                            <th>Prec.</th>
+                            <th>Recall</th>
+                            <th>F1</th>
+                            <th>N</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in metrics.per_class_metrics %}
+                        <tr>
+                            <td class="fw-semibold small">{{ row.career }}</td>
+                            <td>{{ row.precision }}%</td>
+                            <td>{{ row.recall }}%</td>
+                            <td class="fw-bold text-primary">{{ row.f1_score }}%</td>
+                            <td class="text-muted">{{ row.support }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Plotly Decision Tree Visualization -->
+<div class="sr-card mb-4">
+    <div class="sr-card-header flex-wrap">
+        <h3 class="sr-card-title"><i class="bi bi-diagram-3-fill"></i> Interactive Decision Tree Structure (Hover & Zoom)</h3>
+        <div class="d-flex flex-wrap gap-2 small">
+            <span class="badge rounded-pill" style="background:#1d4ed8;">Root</span>
+            <span class="badge rounded-pill" style="background:#4f46e5;">Split</span>
+            <span class="badge rounded-pill" style="background:#9333ea;">Subtree</span>
+            <span class="badge rounded-pill" style="background:#16a34a;">Leaf</span>
+        </div>
+    </div>
+    <div class="sr-card-body">
+        <div id="treeVizChart" style="height: 460px;"></div>
+    </div>
+</div>
+
+<!-- Static High-Res Matplotlib plot_tree + Text Rules -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-image"></i> Scikit-learn <code>plot_tree</code> Diagram (Top 3 Levels)</h3>
+                <a href="{{ url_for('model_tree_image') }}" target="_blank" class="btn btn-sm btn-sr-outline py-1 px-2">Open Full PNG</a>
+            </div>
+            <div class="sr-card-body text-center">
+                <img id="treePngImg" src="{{ url_for('model_tree_image') }}" alt="Trained Decision Tree Diagram" class="img-fluid rounded-3 border">
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-terminal"></i> Exported Decision Rules</h3>
+            </div>
+            <div class="sr-card-body">
+                <pre id="rulesPreview" class="rules-box mb-0">{{ metrics.text_rules_preview }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="modelMetricsData" type="application/json">{{ metrics | tojson }}</script>
+<script id="treeStructData" type="application/json">{{ tree_structure | tojson }}</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    function renderAll(metrics, tree) {
+        SRCharts.renderConfusionMatrix("cmChart", metrics.confusion_matrix, metrics.class_names);
+        SRCharts.renderFeatureImportance("globalModelImpChart", metrics.feature_importance, "importance", "Global Importance (%)");
+        SRCharts.renderPerClassMetrics("perClassChart", metrics.per_class_metrics);
+        SRCharts.renderDecisionTree("treeVizChart", tree);
+    }
+
+    const metrics = JSON.parse(document.getElementById("modelMetricsData").textContent);
+    const tree = JSON.parse(document.getElementById("treeStructData").textContent);
+    renderAll(metrics, tree);
+
+    const retrainBtn = document.getElementById("retrainBtn");
+    retrainBtn?.addEventListener("click", async () => {
+        const orig = retrainBtn.innerHTML;
+        retrainBtn.disabled = true;
+        retrainBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Retraining...`;
+        try {
+            const res = await window.apiFetch("/api/model/retrain", {
+                method: "POST",
+                body: JSON.stringify({ regenerate_data: false }),
+            });
+            document.getElementById("mAccuracy").textContent = `${res.metrics.accuracy}%`;
+            document.getElementById("mPrecision").textContent = `${res.metrics.precision}%`;
+            document.getElementById("mRecall").textContent = `${res.metrics.recall}%`;
+            document.getElementById("mF1").textContent = `${res.metrics.f1_score}%`;
+            document.getElementById("trainedAt").textContent = res.metrics.trained_at;
+            document.getElementById("hpCriterion").textContent = String(res.metrics.best_params.criterion).toUpperCase();
+            document.getElementById("hpDepth").textContent = res.metrics.tree_depth;
+            document.getElementById("hpLeaves").textContent = res.metrics.tree_leaves;
+            document.getElementById("hpNodes").textContent = res.metrics.tree_nodes;
+            document.getElementById("hpSplitLeaf").textContent = `${res.metrics.best_params.min_samples_split} / ${res.metrics.best_params.min_samples_leaf}`;
+            document.getElementById("hpFeatures").textContent = res.metrics.num_encoded_features;
+            document.getElementById("rulesPreview").textContent = res.metrics.text_rules_preview;
+            const treeImg = document.getElementById("treePngImg");
+            if (treeImg) treeImg.src = `{{ url_for('model_tree_image') }}?t=${Date.now()}`;
+            renderAll(res.metrics, res.tree);
+            window.showToast(`Model retrained! Accuracy: ${res.metrics.accuracy}%`, "success");
+        } catch (err) {
+            window.showToast(err.message, "danger");
+        } finally {
+            retrainBtn.disabled = false;
+            retrainBtn.innerHTML = orig;
+        }
+    });
+});
+</script>
+{% endblock %}

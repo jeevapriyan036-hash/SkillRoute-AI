@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if mode == 'register' %}Create Account{% else %}Sign In{% endif %} — SkillRoute AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-wrapper">
+    <!-- Left Branding Hero -->
+    <section class="auth-hero">
+        <div class="position-relative" style="z-index: 2;">
+            <div class="d-flex align-items-center gap-3 mb-5">
+                <div class="brand-icon" style="width: 48px; height: 48px;"><i class="bi bi-diagram-3-fill fs-4"></i></div>
+                <div>
+                    <div class="fw-bold fs-4 text-white">SkillRoute AI</div>
+                    <div class="small" style="color: #a5b4fc; letter-spacing: 0.06em;">INTELLIGENT CAREER RECOMMENDER</div>
+                </div>
+            </div>
+
+            <h1 class="display-6 fw-bold mb-3" style="line-height: 1.2;">
+                Discover Your Ideal Tech Career with Explainable AI
+            </h1>
+            <p class="lead mb-4" style="color: #cbd5e1; font-size: 1.05rem;">
+                Powered by a genuine Scikit-learn <strong>Decision Tree Classifier</strong> trained on 2,400 student profiles across 8 modern career paths — complete with decision path explanations, live What-If simulations, skill gap diagnostics, and personalized learning roadmaps.
+            </p>
+
+            <div class="row g-3 mt-3">
+                <div class="col-6">
+                    <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="fw-bold fs-5 text-white"><i class="bi bi-diagram-2 text-info me-2"></i>Real ML</div>
+                        <div class="small" style="color: #cbd5e1;">Joblib-persisted Decision Tree with GridSearchCV tuning</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="fw-bold fs-5 text-white"><i class="bi bi-lightbulb text-warning me-2"></i>Explainable</div>
+                        <div class="small" style="color: #cbd5e1;">Trace every split, threshold & feature impact live</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="fw-bold fs-5 text-white"><i class="bi bi-sliders text-primary me-2"></i>What-If Lab</div>
+                        <div class="small" style="color: #cbd5e1;">Simulate score changes and compare two careers</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);">
+                        <div class="fw-bold fs-5 text-white"><i class="bi bi-map text-success me-2"></i>Roadmaps</div>
+                        <div class="small" style="color: #cbd5e1;">4-phase improvement tracker saved in SQLite</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="position-relative small" style="color: #94a3b8; z-index: 2;">
+            SkillRoute AI &middot; Flask &middot; Scikit-learn &middot; Plotly &middot; SQLite &middot; Joblib
+        </div>
+    </section>
+
+    <!-- Right Auth Form Panel -->
+    <section class="auth-form-panel">
+        <div class="auth-card animate-in">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">
+                        {% if mode == 'register' %}Create Student Account{% else %}Welcome Back{% endif %}
+                    </h2>
+                    <p class="text-muted small mb-0">
+                        {% if mode == 'register' %}Start your AI-guided career journey{% else %}Sign in to access your career dashboard{% endif %}
+                    </p>
+                </div>
+                <div class="brand-icon d-lg-none"><i class="bi bi-diagram-3-fill"></i></div>
+            </div>
+
+            {% if error %}
+            <div class="alert alert-danger border-0 rounded-3 py-2 px-3 small mb-3">
+                <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+            </div>
+            {% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} border-0 rounded-3 py-2 px-3 small mb-3">{{ msg }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if mode == 'register' %}
+            <form method="POST" action="{{ url_for('register_page') }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" name="full_name" class="form-control rounded-3" placeholder="e.g. Kavya Reddy" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control rounded-3" placeholder="student@college.edu" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control rounded-3" placeholder="Minimum 6 characters" minlength="6" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-7">
+                        <label class="form-label small fw-semibold">Department</label>
+                        <input type="text" name="department" class="form-control rounded-3" value="Computer Science">
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small fw-semibold">Semester</label>
+                        <select name="semester" class="form-select rounded-3">
+                            {% for s in ['Semester 1','Semester 2','Semester 3','Semester 4','Semester 5','Semester 6','Semester 7','Semester 8'] %}
+                            <option value="{{ s }}" {% if s == 'Semester 6' %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Institution</label>
+                    <input type="text" name="institution" class="form-control rounded-3" placeholder="Your College / University">
+                </div>
+                <button type="submit" class="btn-sr w-100 py-2.5">
+                    <i class="bi bi-person-plus"></i> Create Account
+                </button>
+            </form>
+            <div class="text-center mt-3 small">
+                Already have an account? <a href="{{ url_for('login_page') }}" class="fw-semibold text-decoration-none" style="color: var(--sr-primary);">Sign in</a>
+            </div>
+            {% else %}
+            <form method="POST" action="{{ url_for('login_page') }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control rounded-3 py-2" placeholder="aarav@skillroute.ai" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control rounded-3 py-2" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-sr w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In to Dashboard
+                </button>
+            </form>
+            <div class="text-center mt-3 small">
+                New student? <a href="{{ url_for('register_page') }}" class="fw-semibold text-decoration-none" style="color: var(--sr-primary);">Create a free account</a>
+            </div>
+
+            <div class="mt-4 pt-3 border-top">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-uppercase text-muted" style="letter-spacing: 0.05em;">Instant Demo Accounts</span>
+                    <span class="badge rounded-pill badge-soft-purple">pass: demo123</span>
+                </div>
+                <div class="d-grid gap-2">
+                    {% for stu in demo_students[:3] %}
+                    <a href="{{ url_for('demo_login', email=stu.email) }}" class="demo-chip">
+                        <div class="avatar-circle" style="width: 34px; height: 34px; font-size: 0.85rem; background: {{ stu.avatar_color }};">
+                            {{ stu.full_name[:1]|upper }}
+                        </div>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <div class="fw-semibold small text-truncate">{{ stu.full_name }}</div>
+                            <div class="text-muted text-truncate" style="font-size: 0.74rem;">{{ stu.email }} &middot; {{ stu.department }}</div>
+                        </div>
+                        <i class="bi bi-arrow-right-circle text-primary"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+</body>
+</html>

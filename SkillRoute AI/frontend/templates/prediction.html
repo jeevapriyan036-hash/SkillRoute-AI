@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+{% block title %}Career Prediction & Explainable AI{% endblock %}
+{% block page_title %}Career Prediction & Explainable AI{% endblock %}
+{% block page_subtitle %}Understand your model prediction, decision tree path, What-If simulations, and career comparisons{% endblock %}
+
+{% block content %}
+{% if not record %}
+<div class="sr-card p-5 text-center">
+    <i class="bi bi-stars display-4 mb-3 d-block" style="color: var(--sr-primary);"></i>
+    <h2 class="h4 fw-bold mb-2">No Career Prediction Available Yet</h2>
+    <p class="text-muted mb-4">Complete the interactive student assessment to run your genuine Decision Tree prediction.</p>
+    <a href="{{ url_for('assessment_page') }}" class="btn-sr"><i class="bi bi-ui-checks-grid"></i> Take Assessment</a>
+</div>
+{% else %}
+
+<!-- Top Prediction Hero -->
+<div class="hero-banner mb-4 animate-in" style="background: {{ pred_meta.gradient }};">
+    <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill px-3 py-1" style="background: rgba(255,255,255,0.22);">
+                    <i class="bi bi-patch-check-fill me-1"></i> Primary Recommendation
+                </span>
+                <span class="badge rounded-pill px-3 py-1" style="background: rgba(15,23,42,0.25);">
+                    {{ record.label }} &middot; {{ record.created_at[:10] }}
+                </span>
+            </div>
+            <h2 class="display-6 fw-bold mb-2">
+                <i class="bi {{ pred_meta.icon }} me-2"></i>{{ record.predicted_career }}
+            </h2>
+            <p class="mb-3" style="color: #eef2ff; max-width: 650px;">{{ pred_meta.tagline }}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('skill_gap_page', career=record.predicted_career) }}" class="btn-white-glass">
+                    <i class="bi bi-bullseye"></i> Skill Gap Analysis
+                </a>
+                <a href="{{ url_for('roadmap_page', career=record.predicted_career) }}" class="btn-white-glass">
+                    <i class="bi bi-signpost-split"></i> Learning Roadmap
+                </a>
+                <a href="{{ url_for('assessment_page') }}" class="btn-white-glass">
+                    <i class="bi bi-arrow-repeat"></i> Retake Assessment
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small" style="color: #e0e7ff;">Model Confidence</span>
+                    <span class="small fw-semibold">{{ record.decision_path|length - 1 }} tree splits</span>
+                </div>
+                <div class="display-5 fw-bold text-white mb-2">{{ record.confidence }}%</div>
+                <div class="small mb-2" style="color: #e0e7ff;">
+                    <i class="bi bi-cash-stack me-1"></i> Typical Salary: <strong>{{ pred_meta.salary_range }}</strong>
+                </div>
+                <div class="small" style="color: #e0e7ff;">
+                    <i class="bi bi-graph-up-arrow me-1"></i> Outlook: <strong>{{ pred_meta.growth_outlook }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top-3 Probability Strip -->
+<div class="row g-3 mb-4">
+    {% for item in record.top_3 %}
+    <div class="col-md-4">
+        <div class="sr-card sr-card-hover p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge rounded-pill {% if loop.first %}badge-soft-indigo{% else %}badge-soft-purple{% endif %}">
+                    #{{ loop.index }} Match
+                </span>
+                <span class="fw-bold" style="color: var(--sr-primary);">{{ item.probability }}% prob</span>
+            </div>
+            <div class="fw-bold mb-1"><i class="bi {{ item.icon }} me-1 text-primary"></i>{{ item.career }}</div>
+            <div class="small text-muted mb-2">Current Skill Benchmark Fit: <strong>{{ item.skill_fit }}%</strong></div>
+            <div class="progress rounded-pill" style="height: 6px; background: #eef2ff;">
+                <div class="progress-bar rounded-pill" style="width: {{ item.skill_fit }}%; background: var(--sr-grad);"></div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Feature Tabs: Explainable AI | What-If Simulator | Career Comparison -->
+<ul class="nav nav-pills gap-2 mb-3 bg-white p-2 rounded-4 border shadow-sm d-inline-flex flex-wrap" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active rounded-3 fw-semibold px-3" data-bs-toggle="tab" data-bs-target="#tabExplain" type="button">
+            <i class="bi bi-lightbulb me-1"></i> Explainable AI & Decision Path
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-3 fw-semibold px-3" data-bs-toggle="tab" data-bs-target="#tabWhatIf" type="button">
+            <i class="bi bi-sliders me-1"></i> What-If Simulator
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-3 fw-semibold px-3" data-bs-toggle="tab" data-bs-target="#tabCompare" type="button">
+            <i class="bi bi-arrow-left-right me-1"></i> Career Comparison
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- TAB 1: Explainable AI -->
+    <div class="tab-pane fade show active" id="tabExplain">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="sr-card h-100">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-bar-chart-steps"></i> Probability Across All 8 Careers</h3>
+                    </div>
+                    <div class="sr-card-body">
+                        <div id="probChart" style="height: 330px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="sr-card h-100">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-funnel-fill"></i> Features Influencing THIS Prediction</h3>
+                    </div>
+                    <div class="sr-card-body">
+                        <div id="localImpChart" style="height: 330px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Exact Root-to-Leaf Decision Tree Path -->
+            <div class="col-lg-7">
+                <div class="sr-card h-100">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-diagram-3-fill"></i> Exact Decision Tree Path Followed</h3>
+                        <span class="badge rounded-pill badge-soft-indigo">{{ record.decision_path|length }} nodes</span>
+                    </div>
+                    <div class="sr-card-body">
+                        <p class="small text-muted mb-3">
+                            Every step below is traced directly from <code>model.decision_path(X)</code> on the trained Scikit-learn tree — showing the exact threshold evaluated at each node.
+                        </p>
+                        <div class="path-timeline">
+                            {% for step in record.decision_path %}
+                            <div class="path-step {% if step.is_leaf %}leaf{% endif %}">
+                                <div class="path-dot">{{ step.step }}</div>
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div>
+                                        <div class="fw-bold small">
+                                            {% if step.is_leaf %}
+                                                <i class="bi bi-flag-fill text-success me-1"></i> Final Classification Leaf (Node #{{ step.node_id }})
+                                            {% else %}
+                                                Node #{{ step.node_id }}: {{ step.feature_label }}
+                                            {% endif %}
+                                        </div>
+                                        <div class="small mt-1 {% if step.is_leaf %}fw-bold text-success{% else %}text-primary fw-semibold{% endif %}">
+                                            {{ step.condition }}
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge rounded-pill {% if step.is_leaf %}badge-soft-success{% else %}badge-soft-purple{% endif %}">
+                                            {{ step.direction }}
+                                        </span>
+                                        <div class="text-muted mt-1" style="font-size: 0.7rem;">
+                                            n={{ step.samples }} &middot; Gini {{ step.gini }} &middot; {{ step.confidence }}%
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Feature Importance + Recommended Roles -->
+            <div class="col-lg-5">
+                <div class="sr-card mb-4">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-globe2"></i> Global Model Importance</h3>
+                    </div>
+                    <div class="sr-card-body">
+                        <div id="globalImpChart" style="height: 290px;"></div>
+                    </div>
+                </div>
+                <div class="sr-card">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-briefcase-fill"></i> Roles & Core Toolkit</h3>
+                    </div>
+                    <div class="sr-card-body">
+                        <div class="small fw-semibold text-muted mb-2">Target Job Roles</div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            {% for r in pred_meta.sample_roles %}
+                            <span class="badge rounded-pill badge-soft-indigo px-3 py-2">{{ r }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="small fw-semibold text-muted mb-2">Recommended Tools</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for t in pred_meta.key_tools %}
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-2">{{ t }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: What-If Prediction Simulator -->
+    <div class="tab-pane fade" id="tabWhatIf">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="sr-card">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-sliders"></i> Adjust Scores to Simulate Outcomes</h3>
+                        <button type="button" id="wiResetBtn" class="btn btn-sm btn-sr-outline py-1 px-2">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset
+                        </button>
+                    </div>
+                    <div class="sr-card-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Technical Interest</label>
+                                <select id="wi_technical_interest" class="form-select rounded-3">
+                                    {% for item in technical_interests %}
+                                    <option value="{{ item }}" {% if record.technical_interest == item %}selected{% endif %}>{{ item }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Working Environment</label>
+                                <select id="wi_work_environment" class="form-select rounded-3">
+                                    {% for item in work_environments %}
+                                    <option value="{{ item }}" {% if record.work_environment == item %}selected{% endif %}>{{ item }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            {% for key, label in skill_labels.items() %}
+                            <div class="col-sm-6">
+                                <div class="slider-card py-2 px-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="small fw-semibold">{{ label }}</span>
+                                        <span id="wi_{{ key }}_val" class="slider-value-pill">{{ record[key]|int }}</span>
+                                    </div>
+                                    <input type="range" id="wi_{{ key }}" class="sr-range" min="0" max="100" value="{{ record[key]|int }}">
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="sr-card h-100">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-lightning-charge"></i> Live What-If Result</h3>
+                        <span id="wiStatusBadge" class="badge rounded-pill badge-soft-indigo">Live Model Output</span>
+                    </div>
+                    <div class="sr-card-body">
+                        <div class="p-3 rounded-4 text-center mb-3" style="background: var(--sr-grad-soft); border: 1px solid #c7d2fe;">
+                            <div class="small text-muted fw-semibold">Simulated Career Prediction</div>
+                            <div id="wiPredictedCareer" class="h4 fw-bold mt-1 mb-1" style="color: var(--sr-primary-dark);">{{ record.predicted_career }}</div>
+                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                <span class="fw-bold small">Confidence: <span id="wiConfidence">{{ record.confidence }}%</span></span>
+                                <span id="wiChangePill" class="badge rounded-pill badge-soft-indigo">Same career (0.0%)</span>
+                            </div>
+                        </div>
+
+                        <div class="small fw-bold text-uppercase text-muted mb-1">Top 3 Matches</div>
+                        <div id="wiTop3" class="mb-3"></div>
+
+                        <div id="wiProbChart" style="height: 240px;"></div>
+
+                        <button type="button" id="wiSaveBtn" class="btn-sr w-100 mt-3">
+                            <i class="bi bi-bookmark-plus"></i> Save This Scenario to History
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: Career Comparison -->
+    <div class="tab-pane fade" id="tabCompare">
+        <div class="sr-card mb-4">
+            <div class="sr-card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Career Option A</label>
+                        <select id="compareA" class="form-select rounded-3">
+                            {% for c in career_categories %}
+                            <option value="{{ c }}" {% if c == record.predicted_career %}selected{% endif %}>{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Career Option B</label>
+                        <select id="compareB" class="form-select rounded-3">
+                            {% for c in career_categories %}
+                            <option value="{{ c }}" {% if c == default_compare_b %}selected{% endif %}>{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" id="compareBtn" class="btn-sr w-100">
+                            <i class="bi bi-arrow-left-right"></i> Compare
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="compareResult" class="row g-4">
+            <div class="col-12">
+                <div class="alert border-0 rounded-4 shadow-sm mb-0" style="background: var(--sr-grad-soft); color: #1e1b4b;">
+                    <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                    <strong>Suitability Verdict:</strong> <span id="cmpVerdict">Loading comparison...</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="sr-card h-100">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-radar"></i> Side-by-Side Skill Overlay</h3>
+                    </div>
+                    <div class="sr-card-body">
+                        <div id="compareRadarChart" style="height: 360px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="sr-card h-100">
+                    <div class="sr-card-header">
+                        <h3 class="sr-card-title"><i class="bi bi-table"></i> Suitability Breakdown</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sr mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th id="cmpNameA">Option A</th>
+                                    <th id="cmpNameB">Option B</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold">Decision Tree Probability</td>
+                                    <td><span id="cmpProbA" class="badge rounded-pill badge-soft-indigo fs-6">--</span></td>
+                                    <td><span id="cmpProbB" class="badge rounded-pill badge-soft-purple fs-6">--</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Skill Benchmark Fit</td>
+                                    <td id="cmpFitA" class="fw-bold text-primary">--</td>
+                                    <td id="cmpFitB" class="fw-bold" style="color: var(--sr-purple);">--</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Critical Skill Gaps</td>
+                                    <td id="cmpGapsA">--</td>
+                                    <td id="cmpGapsB">--</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Typical Salary Range</td>
+                                    <td id="cmpSalaryA" class="small">--</td>
+                                    <td id="cmpSalaryB" class="small">--</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Growth Outlook</td>
+                                    <td id="cmpGrowthA" class="small">--</td>
+                                    <td id="cmpGrowthB" class="small">--</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Relatively Easier Skills</td>
+                                    <td id="cmpAdvA" class="small text-success fw-medium">--</td>
+                                    <td id="cmpAdvB" class="small text-success fw-medium">--</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if record %}
+<script id="predictionPayload" type="application/json">{{ record | tojson }}</script>
+<script id="globalImportanceData" type="application/json">{{ global_importance | tojson }}</script>
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+{% endif %}
+{% endblock %}

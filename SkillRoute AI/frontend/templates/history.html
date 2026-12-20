@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+{% block page_title %}Prediction History{% endblock %}
+{% block page_subtitle %}Track every assessment, career prediction, and skill improvement over time{% endblock %}
+
+{% block content %}
+{% if not history %}
+<div class="sr-card p-5 text-center">
+    <i class="bi bi-clock-history display-4 mb-3 d-block" style="color: var(--sr-primary);"></i>
+    <h2 class="h4 fw-bold mb-2">No History Records Yet</h2>
+    <p class="text-muted mb-4">Your past assessments and predictions will appear here automatically.</p>
+    <a href="{{ url_for('assessment_page') }}" class="btn-sr">Take Your First Assessment</a>
+</div>
+{% else %}
+<div class="sr-card mb-4">
+    <div class="sr-card-header">
+        <h3 class="sr-card-title"><i class="bi bi-graph-up"></i> Career Confidence & Skill Progression</h3>
+        <a href="{{ url_for('export_history_csv') }}" class="btn btn-sm btn-sr-outline">
+            <i class="bi bi-download"></i> Export CSV
+        </a>
+    </div>
+    <div class="sr-card-body">
+        <div id="histTrendChart" style="height: 300px;"></div>
+    </div>
+</div>
+
+<div class="sr-card">
+    <div class="sr-card-header">
+        <h3 class="sr-card-title"><i class="bi bi-table"></i> All Saved Assessments ({{ history|length }})</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sr mb-0">
+            <thead>
+                <tr>
+                    <th>Label</th>
+                    <th>Predicted Career</th>
+                    <th>Confidence</th>
+                    <th>Interest</th>
+                    <th>Math / Prog / Analyt.</th>
+                    <th>Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                <tr id="histRow_{{ h.prediction_id }}">
+                    <td class="fw-semibold">{{ h.label }}</td>
+                    <td><span class="career-pill">{{ h.predicted_career }}</span></td>
+                    <td><span class="fw-bold text-primary">{{ h.confidence }}%</span></td>
+                    <td class="small text-muted">{{ h.technical_interest }}</td>
+                    <td class="small">
+                        <span class="badge bg-light text-dark border">{{ h.math_score|int }}</span>
+                        <span class="badge bg-light text-dark border">{{ h.programming_score|int }}</span>
+                        <span class="badge bg-light text-dark border">{{ h.analytical_score|int }}</span>
+                    </td>
+                    <td class="small text-muted">{{ h.created_at[:16] }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('prediction_page', prediction_id=h.prediction_id) }}" class="btn btn-sm btn-sr-outline py-1 px-2">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-3 py-1 px-2 delete-hist-btn" data-id="{{ h.prediction_id }}">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if history %}
+<script id="histData" type="application/json">{{ history | tojson }}</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const history = JSON.parse(document.getElementById("histData").textContent);
+    SRCharts.renderHistoryTrend("histTrendChart", history);
+
+    document.querySelectorAll(".delete-hist-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            if (!confirm("Delete this assessment and prediction permanently?")) return;
+            const id = btn.dataset.id;
+            try {
+                await window.apiFetch(`/api/history/${id}`, { method: "DELETE" });
+                document.getElementById(`histRow_${id}`)?.remove();
+                window.showToast("Record deleted", "success");
+            } catch (err) {
+                window.showToast(err.message, "danger");
+            }
+        });
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

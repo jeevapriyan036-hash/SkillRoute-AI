@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_title %}Error {{ code }}{% endblock %}
+{% block page_subtitle %}Something unexpected happened{% endblock %}
+
+{% block content %}
+<div class="sr-card p-5 text-center mx-auto my-5" style="max-width: 540px;">
+    <div class="display-3 fw-bold mb-2" style="background: var(--sr-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        {{ code }}
+    </div>
+    <h2 class="h4 fw-bold mb-2">Oops!</h2>
+    <p class="text-muted mb-4">{{ message }}</p>
+    <a href="{{ url_for('dashboard_page') }}" class="btn-sr">
+        <i class="bi bi-arrow-left"></i> Return to Dashboard
+    </a>
+</div>
+{% endblock %}

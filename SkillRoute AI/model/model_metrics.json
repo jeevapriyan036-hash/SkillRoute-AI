@@ -1,0 +1,335 @@
+{
+  "model_type": "DecisionTreeClassifier (scikit-learn)",
+  "trained_at": "2026-12-19 06:36 UTC",
+  "dataset_rows": 2400,
+  "train_rows": 1920,
+  "test_rows": 480,
+  "num_classes": 8,
+  "num_raw_features": 10,
+  "num_encoded_features": 22,
+  "missing_values_handled": 0,
+  "best_params": {
+    "criterion": "gini",
+    "max_depth": 8,
+    "min_samples_leaf": 4,
+    "min_samples_split": 4
+  },
+  "tree_depth": 8,
+  "tree_leaves": 78,
+  "tree_nodes": 155,
+  "train_accuracy": 93.7,
+  "accuracy": 87.08,
+  "precision": 87.49,
+  "recall": 87.08,
+  "f1_score": 87.1,
+  "macro_precision": 87.49,
+  "macro_recall": 87.08,
+  "macro_f1": 87.1,
+  "cv_mean_accuracy": 87.14,
+  "cv_std_accuracy": 1.1,
+  "class_names": [
+    "AI and Machine Learning",
+    "Business Analytics",
+    "Cloud Computing",
+    "Cybersecurity",
+    "Data Science",
+    "Digital Marketing",
+    "Software Development",
+    "UI/UX Design"
+  ],
+  "class_distribution": {
+    "AI and Machine Learning": 300,
+    "Business Analytics": 300,
+    "Cloud Computing": 300,
+    "Cybersecurity": 300,
+    "Data Science": 300,
+    "Digital Marketing": 300,
+    "Software Development": 300,
+    "UI/UX Design": 300
+  },
+  "confusion_matrix": [
+    [
+      48,
+      0,
+      2,
+      1,
+      6,
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      55,
+      0,
+      0,
+      4,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      51,
+      3,
+      0,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      5,
+      54,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      2,
+      3,
+      1,
+      52,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      48,
+      0,
+      11
+    ],
+    [
+      1,
+      0,
+      3,
+      1,
+      0,
+      0,
+      55,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      0,
+      55
+    ]
+  ],
+  "per_class_metrics": [
+    {
+      "career": "AI and Machine Learning",
+      "precision": 94.12,
+      "recall": 80.0,
+      "f1_score": 86.49,
+      "support": 60
+    },
+    {
+      "career": "Business Analytics",
+      "precision": 94.83,
+      "recall": 91.67,
+      "f1_score": 93.22,
+      "support": 60
+    },
+    {
+      "career": "Cloud Computing",
+      "precision": 79.69,
+      "recall": 85.0,
+      "f1_score": 82.26,
+      "support": 60
+    },
+    {
+      "career": "Cybersecurity",
+      "precision": 90.0,
+      "recall": 90.0,
+      "f1_score": 90.0,
+      "support": 60
+    },
+    {
+      "career": "Data Science",
+      "precision": 83.87,
+      "recall": 86.67,
+      "f1_score": 85.25,
+      "support": 60
+    },
+    {
+      "career": "Digital Marketing",
+      "precision": 90.57,
+      "recall": 80.0,
+      "f1_score": 84.96,
+      "support": 60
+    },
+    {
+      "career": "Software Development",
+      "precision": 85.94,
+      "recall": 91.67,
+      "f1_score": 88.71,
+      "support": 60
+    },
+    {
+      "career": "UI/UX Design",
+      "precision": 80.88,
+      "recall": 91.67,
+      "f1_score": 85.94,
+      "support": 60
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "technical_interest",
+      "label": "Technical Interest",
+      "importance": 39.68
+    },
+    {
+      "feature": "programming_score",
+      "label": "Programming Knowledge",
+      "importance": 23.35
+    },
+    {
+      "feature": "creativity_score",
+      "label": "Creativity",
+      "importance": 19.01
+    },
+    {
+      "feature": "communication_score",
+      "label": "Communication Skills",
+      "importance": 5.04
+    },
+    {
+      "feature": "math_score",
+      "label": "Mathematics Score",
+      "importance": 4.69
+    },
+    {
+      "feature": "teamwork_score",
+      "label": "Teamwork Ability",
+      "importance": 4.35
+    },
+    {
+      "feature": "analytical_score",
+      "label": "Analytical Thinking",
+      "importance": 2.25
+    },
+    {
+      "feature": "academic_score",
+      "label": "Academic Performance",
+      "importance": 1.05
+    },
+    {
+      "feature": "problem_solving_score",
+      "label": "Problem-Solving Ability",
+      "importance": 0.4
+    },
+    {
+      "feature": "work_environment",
+      "label": "Work Environment",
+      "importance": 0.19
+    }
+  ],
+  "feature_importance_detailed": [
+    {
+      "raw_feature": "num__programming_score",
+      "base_feature": "programming_score",
+      "label": "Programming Knowledge",
+      "importance": 23.35
+    },
+    {
+      "raw_feature": "num__creativity_score",
+      "base_feature": "creativity_score",
+      "label": "Creativity",
+      "importance": 19.01
+    },
+    {
+      "raw_feature": "cat__technical_interest_Network & Security",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Network & Security",
+      "importance": 10.3
+    },
+    {
+      "raw_feature": "cat__technical_interest_Cloud & DevOps",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Cloud & DevOps",
+      "importance": 9.37
+    },
+    {
+      "raw_feature": "cat__technical_interest_Web & App Development",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Web & App Development",
+      "importance": 8.99
+    },
+    {
+      "raw_feature": "cat__technical_interest_Content & Marketing",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Content & Marketing",
+      "importance": 8.19
+    },
+    {
+      "raw_feature": "num__communication_score",
+      "base_feature": "communication_score",
+      "label": "Communication Skills",
+      "importance": 5.04
+    },
+    {
+      "raw_feature": "num__math_score",
+      "base_feature": "math_score",
+      "label": "Mathematics Score",
+      "importance": 4.69
+    },
+    {
+      "raw_feature": "num__teamwork_score",
+      "base_feature": "teamwork_score",
+      "label": "Teamwork Ability",
+      "importance": 4.35
+    },
+    {
+      "raw_feature": "num__analytical_score",
+      "base_feature": "analytical_score",
+      "label": "Analytical Thinking",
+      "importance": 2.25
+    },
+    {
+      "raw_feature": "cat__technical_interest_Artificial Intelligence & ML",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Artificial Intelligence & ML",
+      "importance": 1.36
+    },
+    {
+      "raw_feature": "num__academic_score",
+      "base_feature": "academic_score",
+      "label": "Academic Performance",
+      "importance": 1.05
+    },
+    {
+      "raw_feature": "cat__technical_interest_Data & Statistics",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Data & Statistics",
+      "importance": 1.01
+    },
+    {
+      "raw_feature": "cat__technical_interest_Visual Design & UX",
+      "base_feature": "technical_interest",
+      "label": "Technical Interest: Visual Design & UX",
+      "importance": 0.46
+    },
+    {
+      "raw_feature": "num__problem_solving_score",
+      "base_feature": "problem_solving_score",
+      "label": "Problem-Solving Ability",
+      "importance": 0.4
+    }
+  ],
+  "text_rules_preview": "|--- Programming Knowledge <= 63.80\n|   |--- Creativity <= 75.75\n|   |   |--- Mathematics Score <= 59.85\n|   |   |   |--- class: 5\n|   |   |--- Mathematics Score >  59.85\n|   |   |   |--- Teamwork Ability <= 68.85\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |   |--- Teamwork Ability >  68.85\n|   |   |   |   |--- truncated branch of depth 3\n|   |--- Creativity >  75.75\n|   |   |--- Technical Interest: Content & Marketing <= 0.50\n|   |   |   |--- Communication Skills <= 88.30\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |   |--- Communication Skills >  88.30\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |--- Technical Interest: Content & Marketing >  0.50\n|   |   |   |--- Communication Skills <= 83.65\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |   |--- Communication Skills >  83.65\n|   |   |   |   |--- truncated branch of depth 5\n|--- Programming Knowledge >  63.80\n|   |--- Technical Interest: Network & Security <= 0.50\n|   |   |--- Technical Interest: Web & App Development <= 0.50\n|   |   |   |--- Technical Interest: Cloud & DevOps <= 0.50\n|   |   |   |   |--- truncated branch of depth 5\n|   |   |   |--- Technical Interest: Cloud & DevOps >  0.50\n|   |   |   |   |--- truncated branch of depth 5\n|   |   |--- Technical Interest: Web & App Development >  0.50\n|   |   |   |--- Creativity <= 48.70\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |   |--- Creativity >  48.70\n|   |   |   |   |--- truncated branch of depth 5\n|   |--- Technical Interest: Network & Security >  0.50\n|   |   |--- Teamwork Ability <= 73.85\n|   |   |   |--- Academic Performance <= 92.10\n|   |   |   |   |--- truncated branch of depth 5\n|   |   |   |--- Academic Performance >  92.10\n|   |   |   |   |--- class: 0\n|   |   |--- Teamwork Ability >  73.85\n|   |   |   |--- Mathematics Score <= 76.05\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |   |--- Mathematics Score >  76.05\n|   |   |   |   |--- truncated branch of depth 2\n"
+}

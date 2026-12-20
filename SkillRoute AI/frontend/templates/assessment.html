@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Student Skill Assessment{% endblock %}
+{% block page_title %}Student Career Assessment{% endblock %}
+{% block page_subtitle %}Rate your academic scores, technical skills, abilities, and interests for genuine Decision Tree prediction{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="sr-card animate-in">
+            <div class="sr-card-header flex-wrap">
+                <h2 class="sr-card-title"><i class="bi bi-ui-checks-grid"></i> 10-Factor Career Profile Form</h2>
+                <div class="d-flex flex-wrap gap-1">
+                    <span class="small text-muted align-self-center me-1">Quick Demo:</span>
+                    <button type="button" class="btn btn-sm btn-sr-outline py-1 px-2" data-preset="ai">AI/ML</button>
+                    <button type="button" class="btn btn-sm btn-sr-outline py-1 px-2" data-preset="design">UI/UX</button>
+                    <button type="button" class="btn btn-sm btn-sr-outline py-1 px-2" data-preset="cyber">Cyber</button>
+                    <button type="button" class="btn btn-sm btn-sr-outline py-1 px-2" data-preset="marketing">Marketing</button>
+                </div>
+            </div>
+            <div class="sr-card-body">
+                <div id="assessmentError" class="alert alert-danger border-0 rounded-3 d-none mb-3"></div>
+
+                <form id="assessmentForm" novalidate>
+                    <!-- Optional label -->
+                    <div class="mb-4">
+                        <label for="label" class="form-label fw-semibold small">Assessment Title / Milestone</label>
+                        <input type="text" id="label" class="form-control rounded-3" placeholder="e.g., Semester 7 Career Check" value="Career Assessment">
+                    </div>
+
+                    <!-- Categorical Dropdowns -->
+                    <h3 class="h6 fw-bold text-uppercase text-muted mb-3" style="letter-spacing: 0.05em;">
+                        <i class="bi bi-compass text-primary me-1"></i> Interests & Environment
+                    </h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="technical_interest" class="form-label fw-semibold small">Technical Interests <span class="text-danger">*</span></label>
+                            <select id="technical_interest" class="form-select rounded-3 py-2" required>
+                                <option value="">Select primary interest...</option>
+                                {% for item in technical_interests %}
+                                <option value="{{ item }}" {% if latest and latest.technical_interest == item %}selected{% endif %}>{{ item }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="work_environment" class="form-label fw-semibold small">Preferred Working Environment <span class="text-danger">*</span></label>
+                            <select id="work_environment" class="form-select rounded-3 py-2" required>
+                                <option value="">Select preferred environment...</option>
+                                {% for item in work_environments %}
+                                <option value="{{ item }}" {% if latest and latest.work_environment == item %}selected{% endif %}>{{ item }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Numeric Skill Sliders -->
+                    <h3 class="h6 fw-bold text-uppercase text-muted mb-3" style="letter-spacing: 0.05em;">
+                        <i class="bi bi-sliders text-primary me-1"></i> Skills, Academics & Personal Abilities (0–100)
+                    </h3>
+
+                    {% set slider_defs = [
+                        ('math_score', 'Mathematics Score', 'bi-calculator', 'Linear algebra, probability, discrete math & numerical comfort', latest.math_score|int if latest else 72),
+                        ('programming_score', 'Programming Knowledge', 'bi-code-square', 'Coding fluency, logic building, data structures & scripting', latest.programming_score|int if latest else 70),
+                        ('communication_score', 'Communication Skills', 'bi-chat-dots', 'Explaining ideas clearly, writing, presenting & storytelling', latest.communication_score|int if latest else 68),
+                        ('problem_solving_score', 'Problem-Solving Ability', 'bi-puzzle', 'Breaking down ambiguous challenges & debugging systematically', latest.problem_solving_score|int if latest else 75),
+                        ('analytical_score', 'Analytical Thinking', 'bi-graph-up-arrow', 'Evaluating patterns, metrics, trade-offs & evidence critically', latest.analytical_score|int if latest else 74),
+                        ('creativity_score', 'Creativity', 'bi-palette', 'Original ideation, visual thinking, UX intuition & innovation', latest.creativity_score|int if latest else 62),
+                        ('academic_score', 'Academic Performance', 'bi-mortarboard', 'Overall coursework consistency, GPA & exam mastery', latest.academic_score|int if latest else 78),
+                        ('teamwork_score', 'Teamwork Ability', 'bi-people', 'Collaboration, feedback openness, leadership & Agile sprints', latest.teamwork_score|int if latest else 74)
+                    ] %}
+
+                    <div class="row g-3 mb-4">
+                        {% for key, title, icon, desc, default_val in slider_defs %}
+                        <div class="col-md-6">
+                            <div class="slider-card h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <div>
+                                        <div class="fw-semibold small">
+                                            <i class="bi {{ icon }} text-primary me-1"></i>{{ title }}
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ desc }}</div>
+                                    </div>
+                                    <span id="{{ key }}_val" class="slider-value-pill">{{ default_val }}</span>
+                                </div>
+                                <input type="range" id="{{ key }}" class="sr-range my-2" min="0" max="100" step="1" value="{{ default_val }}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span id="{{ key }}_tag" class="badge rounded-pill badge-soft-indigo">Strong</span>
+                                    {% if key == 'academic_score' %}
+                                    <span id="cgpaBadge" class="badge rounded-pill bg-light text-dark border">≈ 8.21 CGPA</span>
+                                    {% else %}
+                                    <span class="text-muted" style="font-size: 0.7rem;">0 — 100</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-2 border-top">
+                        <div class="small text-muted">
+                            <i class="bi bi-shield-lock text-primary me-1"></i> Processed by the trained Scikit-learn Decision Tree model and saved to SQLite.
+                        </div>
+                        <button type="submit" id="submitAssessmentBtn" class="btn-sr px-4 py-2">
+                            <i class="bi bi-stars"></i> Predict My Career Path
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Summary Sidebar -->
+    <div class="col-lg-4">
+        <div class="sr-card mb-4 animate-in delay-1">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-speedometer2"></i> Live Readiness Summary</h3>
+            </div>
+            <div class="sr-card-body">
+                <div class="text-center p-3 rounded-4 mb-3" style="background: var(--sr-grad-soft);">
+                    <div class="small fw-semibold text-muted text-uppercase">Average Profile Score</div>
+                    <div id="avgScoreReadout" class="display-5 fw-bold" style="color: var(--sr-primary);">71.6%</div>
+                </div>
+                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Form Completion</span>
+                    <span id="formProgressLabel">8 / 10 inputs ready</span>
+                </div>
+                <div class="progress rounded-pill mb-3" style="height: 9px; background: #eef2ff;">
+                    <div id="formProgressBar" class="progress-bar rounded-pill" style="width: 80%; background: var(--sr-grad);"></div>
+                </div>
+                <ul class="list-unstyled small text-muted mb-0 d-grid gap-2">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>All 8 numeric features passed directly to <code>DecisionTreeClassifier</code></li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Categorical fields encoded via trained <code>OneHotEncoder</code></li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Exact root-to-leaf decision path recorded for Explainable AI</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sr-card animate-in delay-2">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-briefcase"></i> 8 Career Categories</h3>
+            </div>
+            <div class="sr-card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% for c in career_categories %}
+                    <span class="career-pill">
+                        <i class="bi {{ career_info[c].icon }}"></i>{{ c }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+{% endblock %}

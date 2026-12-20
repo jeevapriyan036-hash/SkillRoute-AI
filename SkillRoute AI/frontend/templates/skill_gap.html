@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap Analysis{% endblock %}
+{% block page_title %}Skill Gap Analysis{% endblock %}
+{% block page_subtitle %}Compare your current skill scores against industry benchmarks for any career category{% endblock %}
+
+{% block content %}
+{% if not latest %}
+<div class="sr-card p-5 text-center">
+    <i class="bi bi-bullseye display-4 mb-3 d-block" style="color: var(--sr-primary);"></i>
+    <h2 class="h4 fw-bold mb-2">Complete an Assessment First</h2>
+    <p class="text-muted mb-4">We need your skill profile before analyzing gaps against target career benchmarks.</p>
+    <a href="{{ url_for('assessment_page') }}" class="btn-sr">Take Assessment</a>
+</div>
+{% else %}
+
+<!-- Career Selector Header -->
+<div class="sr-card mb-4 animate-in">
+    <div class="sr-card-body">
+        <div class="row align-items-center g-3">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="kpi-icon purple" style="width: 56px; height: 56px; font-size: 1.5rem;">
+                        <i class="bi {{ career_meta.icon }}"></i>
+                    </div>
+                    <div>
+                        <div class="small text-muted fw-semibold">Benchmarking against</div>
+                        <h2 class="h4 fw-bold mb-0">{{ selected_career }}</h2>
+                        {% if selected_career == latest.predicted_career %}
+                        <span class="badge rounded-pill badge-soft-success mt-1">Your Predicted Match</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Switch Target Career</label>
+                <select id="careerGapSelector" class="form-select rounded-3">
+                    {% for c in career_categories %}
+                    <option value="{{ c }}" {% if c == selected_career %}selected{% endif %}>
+                        {{ c }}{% if c == latest.predicted_career %} ★{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 text-md-end">
+                <a href="{{ url_for('roadmap_page', career=selected_career) }}" class="btn-sr w-100">
+                    <i class="bi bi-signpost-split"></i> Roadmap
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="sr-card kpi-card">
+            <div>
+                <div class="kpi-label">Overall Skill Fit</div>
+                <div class="kpi-value">{{ gap_data.overall_fit }}%</div>
+            </div>
+            <div class="kpi-icon indigo"><i class="bi bi-speedometer2"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sr-card kpi-card">
+            <div>
+                <div class="kpi-label">Strong Skills</div>
+                <div class="kpi-value text-success">{{ gap_data.strong_count }}</div>
+                <div class="kpi-meta">Meeting or exceeding target</div>
+            </div>
+            <div class="kpi-icon green"><i class="bi bi-check-circle-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sr-card kpi-card">
+            <div>
+                <div class="kpi-label">Moderate Gaps</div>
+                <div class="kpi-value text-warning">{{ gap_data.moderate_count }}</div>
+                <div class="kpi-meta">1 – 12 points below target</div>
+            </div>
+            <div class="kpi-icon blue"><i class="bi bi-exclamation-circle-fill"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="sr-card kpi-card">
+            <div>
+                <div class="kpi-label">Critical Gaps</div>
+                <div class="kpi-value text-danger">{{ gap_data.critical_count }}</div>
+                <div class="kpi-meta">&gt; 12 points below target</div>
+            </div>
+            <div class="kpi-icon purple"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-radar"></i> Competency Radar</h3>
+            </div>
+            <div class="sr-card-body">
+                <div id="gapRadarChart" style="height: 360px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="sr-card h-100">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-bar-chart-fill"></i> Current vs Required Score</h3>
+            </div>
+            <div class="sr-card-body">
+                <div id="gapBarChart" style="height: 360px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Gap Table -->
+<div class="sr-card">
+    <div class="sr-card-header">
+        <h3 class="sr-card-title"><i class="bi bi-list-check"></i> Skill-by-Skill Gap Matrix & Study Topics</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sr mb-0">
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Your Score</th>
+                    <th>Required</th>
+                    <th>Readiness</th>
+                    <th>Status</th>
+                    <th>Recommended Focus Topics</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in gap_data.skills %}
+                <tr>
+                    <td class="fw-semibold">{{ s.label }}</td>
+                    <td class="fw-bold text-primary">{{ s.current|int }}</td>
+                    <td class="text-muted">{{ s.required|int }}</td>
+                    <td style="min-width: 140px;">
+                        <div class="progress rounded-pill" style="height: 8px; background: #eef2ff;">
+                            <div class="progress-bar rounded-pill" style="width: {{ s.pct_met }}%; background: {% if s.severity == 'success' %}#16a34a{% elif s.severity == 'warning' %}#f59e0b{% else %}#ef4444{% endif %};"></div>
+                        </div>
+                        <div class="small text-muted mt-1">{{ s.pct_met }}% met</div>
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill badge-soft-{{ s.severity }}">
+                            {% if s.gap > 0 %}{{ s.status }} (-{{ s.gap|int }}){% else %}Strong (+{{ s.surplus|int }}){% endif %}
+                        </span>
+                    </td>
+                    <td class="small text-muted">
+                        {% for t in s.recommended_topics %}
+                        <div><i class="bi bi-dot text-primary"></i>{{ t }}</div>
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if latest %}
+<script id="skillGapPayload" type="application/json">{{ gap_data | tojson }}</script>
+<script src="{{ url_for('static', filename='js/skill_gap.js') }}"></script>
+{% endif %}
+{% endblock %}

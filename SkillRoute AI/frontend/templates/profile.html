@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Student Profile{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block page_subtitle %}Manage your academic details, bio, and account overview{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="sr-card p-4 text-center mb-4">
+            <div class="avatar-circle lg mx-auto mb-3" style="background: {{ current_student.avatar_color or '#6366f1' }};">
+                {{ current_student.full_name[:1]|upper }}
+            </div>
+            <h2 class="h5 fw-bold mb-1">{{ current_student.full_name }}</h2>
+            <div class="small text-muted mb-2">{{ current_student.email }}</div>
+            <span class="badge rounded-pill badge-soft-indigo px-3 py-2 mb-3">
+                {{ current_student.department }} &middot; {{ current_student.semester }}
+            </span>
+            <p class="small text-muted mb-0">
+                {{ current_student.bio or 'Add a short bio describing your learning goals and dream roles.' }}
+            </p>
+        </div>
+
+        <div class="sr-card p-4">
+            <h3 class="sr-card-title mb-3"><i class="bi bi-bar-chart-line"></i> Account Summary</h3>
+            <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Assessments Completed</span>
+                <span class="fw-bold">{{ stats.total_assessments }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Topics Completed</span>
+                <span class="fw-bold text-success">{{ stats.completed_topics }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom small">
+                <span class="text-muted">Latest Recommendation</span>
+                <span class="fw-bold text-primary">{{ latest.predicted_career if latest else 'None' }}</span>
+            </div>
+            <div class="d-flex justify-content-between pt-2 small">
+                <span class="text-muted">Member Since</span>
+                <span class="fw-semibold">{{ current_student.created_at[:10] }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="sr-card">
+            <div class="sr-card-header">
+                <h3 class="sr-card-title"><i class="bi bi-pencil-square"></i> Edit Profile Details</h3>
+            </div>
+            <div class="sr-card-body">
+                <form method="POST" action="{{ url_for('profile_page') }}">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Full Name</label>
+                            <input type="text" name="full_name" class="form-control rounded-3" value="{{ current_student.full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address (Read-Only)</label>
+                            <input type="email" class="form-control rounded-3 bg-light" value="{{ current_student.email }}" readonly>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Department / Major</label>
+                            <input type="text" name="department" class="form-control rounded-3" value="{{ current_student.department }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Semester</label>
+                            <select name="semester" class="form-select rounded-3">
+                                {% for s in ['Semester 1','Semester 2','Semester 3','Semester 4','Semester 5','Semester 6','Semester 7','Semester 8'] %}
+                                <option value="{{ s }}" {% if current_student.semester == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Avatar Accent Color</label>
+                            <select name="avatar_color" class="form-select rounded-3">
+                                {% for name, hex in [('Indigo','#4f46e5'),('Purple','#9333ea'),('Royal Blue','#2563eb'),('Cyan','#0284c7'),('Violet','#7c3aed')] %}
+                                <option value="{{ hex }}" {% if current_student.avatar_color == hex %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">College / Institution</label>
+                        <input type="text" name="institution" class="form-control rounded-3" value="{{ current_student.institution }}">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Career Goals & Bio</label>
+                        <textarea name="bio" class="form-control rounded-3" rows="3" placeholder="Tell us about your interests, target internships, and skills...">{{ current_student.bio }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-sr px-4">
+                        <i class="bi bi-check2-circle"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
